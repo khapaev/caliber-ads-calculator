@@ -1,18 +1,12 @@
 # Caliber ADS Calculator
 
-Статический калькулятор чувствительности ADS для Caliber.
+Технический калькулятор чувствительности ADS для Caliber.
 
-## GitHub Pages
+Считает:
 
-Сайт лежит в папке `docs`, поэтому для публикации через GitHub Pages можно выбрать:
+- ADS sensitivity для одинакового `cm/360`;
+- ADS sensitivity с компенсацией FOV;
+- итоговый ADS FOV с учетом прицела;
+- итоговый `AimSensitivityModifier` оружия и модуля.
 
-- Source: `Deploy from a branch`
-- Branch: `main`
-- Folder: `/docs`
-
-После публикации ожидаемый адрес:
-
-```text
-https://khapaev.github.io/caliber-ads-calculator/
-```
-
+Данные извлечены из локальной версии игры `1.4.0.9646.13464`.
