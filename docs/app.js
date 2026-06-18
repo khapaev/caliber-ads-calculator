@@ -1,5 +1,6 @@
 const els = {
   version: document.querySelector("#version"),
+  operatorSelect: document.querySelector("#operatorSelect"),
   weaponSearch: document.querySelector("#weaponSearch"),
   weaponSelect: document.querySelector("#weaponSelect"),
   sightSelect: document.querySelector("#sightSelect"),
@@ -16,6 +17,7 @@ const els = {
   adsFovResult: document.querySelector("#adsFovResult"),
   hfovResult: document.querySelector("#hfovResult"),
   weaponId: document.querySelector("#weaponId"),
+  weaponOperators: document.querySelector("#weaponOperators"),
   weaponSlot: document.querySelector("#weaponSlot"),
   weaponType: document.querySelector("#weaponType"),
   weaponFovs: document.querySelector("#weaponFovs"),
@@ -23,7 +25,7 @@ const els = {
   sightSensAdd: document.querySelector("#sightSensAdd"),
 };
 
-let data = { weapons: [], sights: [] };
+let data = { operators: [], weapons: [], sights: [] };
 let filteredWeapons = [];
 
 function numberValue(input, fallback) {
@@ -54,9 +56,13 @@ function option(label, value) {
 function fillWeapons() {
   const query = els.weaponSearch.value.trim().toLowerCase();
   const selected = els.weaponSelect.value;
+  const operatorId = els.operatorSelect.value;
   filteredWeapons = data.weapons.filter((weapon) => {
-    const haystack = `${weapon.id} ${weapon.visual} ${weapon.itemType} ${weapon.slot}`.toLowerCase();
-    return haystack.includes(query);
+    const operatorNames = weapon.operators?.map((operator) => operator.callsign).join(" ") || "";
+    const haystack = `${weapon.id} ${weapon.nameRu || ""} ${weapon.visual} ${weapon.technicalName || ""} ${weapon.itemType} ${weapon.slot} ${operatorNames}`.toLowerCase();
+    const matchesQuery = haystack.includes(query);
+    const matchesOperator = !operatorId || weapon.operators?.some((operator) => operator.id === operatorId);
+    return matchesQuery && matchesOperator;
   });
 
   els.weaponSelect.replaceChildren();
@@ -70,6 +76,14 @@ function fillWeapons() {
 
   if (!els.weaponSelect.value && filteredWeapons[0]) {
     els.weaponSelect.value = filteredWeapons[0].id;
+  }
+}
+
+function fillOperators() {
+  els.operatorSelect.replaceChildren(option("Все оперативники", ""));
+  for (const operator of data.operators) {
+    const role = operator.roleRu || operator.role;
+    els.operatorSelect.append(option(`${operator.callsign} — ${role}`, operator.id));
   }
 }
 
@@ -121,6 +135,9 @@ function calculate() {
   els.hfovResult.textContent = `hFOV ${format(hFov, 2)}`;
 
   els.weaponId.textContent = weapon.id;
+  els.weaponOperators.textContent = weapon.operators?.length
+    ? weapon.operators.map((operator) => `${operator.callsign} (${operator.roleRu || operator.role})`).join(", ")
+    : "-";
   els.weaponSlot.textContent = weapon.slot || "-";
   els.weaponType.textContent = weapon.itemType || "-";
   els.weaponFovs.textContent = `${format(weapon.standardFov)} / ${format(weapon.aimFov)} / ${format(weapon.sniperFov)}`;
@@ -138,6 +155,11 @@ async function init() {
   const response = await fetch("weapons.json");
   data = await response.json();
   els.version.textContent = data.version;
+  fillOperators();
+
+  const almaz = data.operators.find((operator) => operator.id === "fsb2016g" || operator.callsign === "Алмаз");
+  if (almaz) els.operatorSelect.value = almaz.id;
+
   fillWeapons();
   fillSights();
 
@@ -151,6 +173,7 @@ async function init() {
 }
 
 for (const el of [
+  els.operatorSelect,
   els.weaponSelect,
   els.sightSelect,
   els.hipSens,
@@ -162,6 +185,11 @@ for (const el of [
 ]) {
   el.addEventListener("input", calculate);
 }
+
+els.operatorSelect.addEventListener("change", () => {
+  fillWeapons();
+  calculate();
+});
 
 els.weaponSearch.addEventListener("input", () => {
   fillWeapons();
