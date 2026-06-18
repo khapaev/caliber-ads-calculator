@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Caliber ADS Calculator</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Caliber sensitivity</p>
+          <h1>Калькулятор ADS для Калибра</h1>
+          <p class="lead">
+            Считает чувствительность в прицеливании по данным оружия: множитель ADS,
+            FOV оружия и поправку выбранного прицела.
+          </p>
+        </div>
+        <div class="version" id="version">loading...</div>
+      </section>
+
+      <section class="panel controls">
+        <div class="field wide">
+          <label for="weaponSearch">Оружие</label>
+          <input id="weaponSearch" type="search" placeholder="Например: pkpm, ak74, m4">
+          <select id="weaponSelect"></select>
+        </div>
+
+        <div class="field">
+          <label for="sightSelect">Прицел / верхний модуль</label>
+          <select id="sightSelect"></select>
+        </div>
+
+        <div class="field">
+          <label for="hipSens">Общая чувствительность</label>
+          <input id="hipSens" type="number" min="0.1" max="100" step="0.1" value="22">
+        </div>
+
+        <div class="field">
+          <label for="operatorHip">Чувствительность оружия</label>
+          <input id="operatorHip" type="number" min="0.1" max="100" step="0.1" value="50">
+        </div>
+
+        <div class="field">
+          <label for="operatorAds">Чувствительность оружия в ADS</label>
+          <input id="operatorAds" type="number" min="0.1" max="100" step="0.1" value="50">
+        </div>
+
+        <div class="field">
+          <label for="hipFov">Hip vFOV</label>
+          <input id="hipFov" type="number" min="1" max="179" step="0.1" value="57">
+        </div>
+
+        <div class="field">
+          <label for="adsFovOverride">ADS vFOV вручную</label>
+          <input id="adsFovOverride" type="number" min="1" max="179" step="0.1" placeholder="auto">
+        </div>
+
+        <div class="field">
+          <label for="aspectPreset">Соотношение сторон</label>
+          <select id="aspectPreset">
+            <option value="1.7777777778">16:9</option>
+            <option value="1.6">16:10</option>
+            <option value="2.3333333333">21:9</option>
+            <option value="2.3888888889">3440×1440</option>
+            <option value="custom">Свое</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="aspectCustom">Aspect вручную</label>
+          <input id="aspectCustom" type="number" min="0.5" max="4" step="0.001" value="1.778" disabled>
+        </div>
+      </section>
+
+      <section class="results">
+        <article class="card primary">
+          <p>Одинаково по линейке</p>
+          <strong id="cm360Result">-</strong>
+          <span>тот же поворот камеры / cm360</span>
+        </article>
+
+        <article class="card">
+          <p>Одинаково по FOV</p>
+          <strong id="fovResult">-</strong>
+          <span>похоже по движению около центра экрана</span>
+        </article>
+
+        <article class="card">
+          <p>Итоговый ADS множитель</p>
+          <strong id="modifierResult">-</strong>
+          <span>оружие + модуль</span>
+        </article>
+
+        <article class="card">
+          <p>Итоговый ADS vFOV</p>
+          <strong id="adsFovResult">-</strong>
+          <span id="hfovResult">hFOV -</span>
+        </article>
+      </section>
+
+      <section class="panel details">
+        <h2>Данные выбранного оружия</h2>
+        <dl>
+          <div><dt>ID</dt><dd id="weaponId">-</dd></div>
+          <div><dt>Слот</dt><dd id="weaponSlot">-</dd></div>
+          <div><dt>Тип</dt><dd id="weaponType">-</dd></div>
+          <div><dt>Standard / Aim / Sniper FOV</dt><dd id="weaponFovs">-</dd></div>
+          <div><dt>Модуль FOV</dt><dd id="sightFovAdd">-</dd></div>
+          <div><dt>Модуль ADS modifier</dt><dd id="sightSensAdd">-</dd></div>
+        </dl>
+      </section>
+
+      <section class="panel note">
+        <h2>Как читать результаты</h2>
+        <p>
+          Значение "по линейке" совпадает по физическому повороту камеры. Значение "по FOV"
+          обычно ниже: оно компенсирует приближение в прицеле и может ощущаться ближе к hip.
+        </p>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
