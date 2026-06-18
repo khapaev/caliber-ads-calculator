@@ -87,10 +87,23 @@ function fillOperators() {
   }
 }
 
+function compatibleSights(weapon) {
+  const moduleIds = new Set(weapon?.modules || []);
+  return data.sights.filter((sight) => moduleIds.has(sight.id));
+}
+
 function fillSights() {
+  const weapon = currentWeapon();
+  const selected = els.sightSelect.value;
+  const sights = compatibleSights(weapon);
+
   els.sightSelect.replaceChildren(option("Без поправки прицела", ""));
-  for (const sight of data.sights) {
+  for (const sight of sights) {
     els.sightSelect.append(option(sight.label, sight.id));
+  }
+
+  if (sights.some((sight) => sight.id === selected)) {
+    els.sightSelect.value = selected;
   }
 }
 
@@ -161,13 +174,16 @@ async function init() {
   if (almaz) els.operatorSelect.value = almaz.id;
 
   fillWeapons();
-  fillSights();
 
   const pkpm = data.weapons.find((weapon) => weapon.id === "pkpm_custom") || data.weapons.find((weapon) => weapon.id.includes("pkpm"));
   if (pkpm) els.weaponSelect.value = pkpm.id;
 
+  fillSights();
+
   const exps = data.sights.find((sight) => sight.id === "EOTechEXPS3_top");
-  if (exps) els.sightSelect.value = exps.id;
+  if (exps && compatibleSights(currentWeapon()).some((sight) => sight.id === exps.id)) {
+    els.sightSelect.value = exps.id;
+  }
 
   calculate();
 }
@@ -188,11 +204,18 @@ for (const el of [
 
 els.operatorSelect.addEventListener("change", () => {
   fillWeapons();
+  fillSights();
+  calculate();
+});
+
+els.weaponSelect.addEventListener("change", () => {
+  fillSights();
   calculate();
 });
 
 els.weaponSearch.addEventListener("input", () => {
   fillWeapons();
+  fillSights();
   calculate();
 });
 
